@@ -1,0 +1,31 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Environment & local secrets
+.env
+.env.*
+!.env.example
+worker/.dev.vars
+worker/.dev.vars.*
+!worker/.dev.vars.example
+
+# Node / Cloudflare Worker
+worker/node_modules/
+worker/dist/
+worker/.cf/
+worker/.wrangler/
+
+# OS
+.DS_Store
+Thumbs.db
