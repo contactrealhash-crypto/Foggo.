@@ -1,0 +1,26 @@
+# Flutter & Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+*.iml
+*.ipr
+*.iws
+.idea/
+.vscode/
+
+# Node & Cloudflare Worker
+workers/foggo-api/node_modules/
+workers/foggo-api/dist/
+workers/foggo-api/.wrangler/
+workers/foggo-api/.cloudflare/
+workers/foggo-api/.dev.vars
+workers/foggo-api/.env
+workers/foggo-api/.env.*
+!workers/foggo-api/.dev.vars.example
+
+# OS artifacts
+.DS_Store
+Thumbs.db
