@@ -1,0 +1,30 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+doc/api/
+
+# Node / Cloudflare Worker
+node_modules/
+workers/foggo-api/node_modules/
+workers/foggo-api/dist/
+.cf/
+.wrangler/
+
+# Local environment secrets (never commit real secrets)
+.env
+.env.local
+.dev.vars
+workers/foggo-api/.dev.vars
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
