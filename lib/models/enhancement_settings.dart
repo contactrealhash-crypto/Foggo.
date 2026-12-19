@@ -84,10 +84,26 @@ class LocalVisualPreview {
     final sb = (1.0 - s) * bw;
 
     return <double>[
-      (sr + s) * c, sg * c, sb * c, 0, offset, //
-      sr * c, (sg + s) * c, sb * c, 0, offset,
-      sr * c, sg * c, (sb + s) * c, 0, offset,
-      0, 0, 0, 1, 0,
+      (sr + s) * c,
+      sg * c,
+      sb * c,
+      0,
+      offset,
+      sr * c,
+      (sg + s) * c,
+      sb * c,
+      0,
+      offset,
+      sr * c,
+      sg * c,
+      (sb + s) * c,
+      0,
+      offset,
+      0,
+      0,
+      0,
+      1,
+      0,
     ];
   }
 }
