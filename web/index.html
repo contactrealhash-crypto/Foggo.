@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FOGGO — Private AI-powered fog and rain visibility enhancement platform.">
+  <meta name="theme-color" content="#0B1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FOGGO">
+  <title>FOGGO — Fog &amp; Rain Visibility Restoration</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #0B1117;
+      color: #E2E8F0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+    .foggo-boot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      gap: 12px;
+      letter-spacing: 0.08em;
+    }
+    .foggo-boot-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #38BDF8;
+    }
+    .foggo-boot-sub {
+      font-size: 13px;
+      color: #94A3B8;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="foggo-boot" aria-live="polite">
+    <div class="foggo-boot-title">FOGGO</div>
+    <div class="foggo-boot-sub">Loading visibility restoration studio…</div>
+  </div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
