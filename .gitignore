@@ -1,0 +1,34 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+doc/api/
+*.iml
+*.ipr
+*.iws
+.idea/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Node / TypeScript Worker API
+api/node_modules/
+api/dist/
+api/.wrangler/
+api/.cloudflare/
+api/.dev.vars
+api/.env
+api/.env.*
+!api/.env.example
+
+# Root environment secrets
+.env
+.env.*
+!.env.example
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
