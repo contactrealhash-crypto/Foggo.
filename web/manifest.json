@@ -1,0 +1,11 @@
+{
+  "name": "FOGGO — Fog & Rain Visibility Restoration",
+  "short_name": "FOGGO",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0B1117",
+  "theme_color": "#38BDF8",
+  "description": "Private AI-powered fog and rain visibility enhancement platform.",
+  "orientation": "any",
+  "prefer_related_applications": false
+}
