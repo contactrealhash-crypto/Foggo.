@@ -630,16 +630,22 @@ void main() {
       expect(() => controller.selectOnly('doc-a'), throwsStateError);
       expect(() => controller.selectAllVisible(), throwsStateError);
       expect(() => controller.clearSelection(), throwsStateError);
-      expect(controller.load(), throwsStateError);
-      expect(controller.openFolder('f-alpha'), throwsStateError);
-      expect(controller.navigateToBreadcrumb(null), throwsStateError);
-      expect(controller.navigateUp(), throwsStateError);
-      expect(controller.setQuery('x'), throwsStateError);
-      expect(
+
+      await expectLater(controller.load(), throwsStateError);
+      await expectLater(controller.openFolder('f-alpha'), throwsStateError);
+      await expectLater(controller.navigateToBreadcrumb(null), throwsStateError);
+      await expectLater(controller.navigateUp(), throwsStateError);
+      await expectLater(controller.setQuery('x'), throwsStateError);
+      await expectLater(controller.clearQuery(), throwsStateError);
+      await expectLater(
         controller.setSortOrder(const BrowserSortOrder()),
         throwsStateError,
       );
-      expect(controller.retry(), throwsStateError);
+      await expectLater(
+        controller.toggleSortField(BrowserSortField.name),
+        throwsStateError,
+      );
+      await expectLater(controller.retry(), throwsStateError);
     });
   });
 }
