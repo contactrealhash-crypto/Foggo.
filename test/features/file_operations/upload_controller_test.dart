@@ -91,7 +91,8 @@ void main() {
     test('completes a successful upload and emits expected state transitions',
         () async {
       final List<FileOperationStatus> statuses = <FileOperationStatus>[];
-      final UploadFileInput input = createFile(fileName: 'summary.txt', sizeBytes: 32);
+      final UploadFileInput input =
+          createFile(fileName: 'summary.txt', sizeBytes: 32);
 
       final UploadController controller = UploadController(
         clock: () => fixedNow,
@@ -218,6 +219,74 @@ void main() {
       expect(executorCalls, 0);
     });
 
+    test('enforces allowedExtensions and blockedExtensions rules', () async {
+      final UploadController controller = UploadController(
+        clock: () => fixedNow,
+        validationRules: const UploadValidationRules(
+          allowedExtensions: <String>{'.PDF', 'txt'},
+          blockedExtensions: <String>{'.txt'},
+        ),
+        uploadExecutor: ({
+          required UploadFileInput file,
+          required UploadProgressCallback onProgress,
+          required bool Function() isCancelled,
+        }) async {
+          return createResult(file);
+        },
+      );
+      addTearDown(controller.dispose);
+
+      expect(
+        controller.validateFile(createFile(fileName: 'doc.PDF')),
+        isNull,
+      );
+
+      final FileOperationError? disallowed =
+          controller.validateFile(createFile(fileName: 'image.png'));
+      expect(disallowed, isNotNull);
+      expect(disallowed!.kind, FileOperationErrorKind.validation);
+      expect(disallowed.message, contains('File type is not allowed'));
+
+      final FileOperationError? blocked =
+          controller.validateFile(createFile(fileName: 'notes.txt'));
+      expect(blocked, isNotNull);
+      expect(blocked!.kind, FileOperationErrorKind.validation);
+      expect(blocked.message, contains('.txt'));
+    });
+
+    test('ignores concurrent upload requests while busy', () async {
+      int executorCalls = 0;
+      final Completer<UploadResult> completer = Completer<UploadResult>();
+
+      final UploadController controller = UploadController(
+        clock: () => fixedNow,
+        uploadExecutor: ({
+          required UploadFileInput file,
+          required UploadProgressCallback onProgress,
+          required bool Function() isCancelled,
+        }) {
+          executorCalls++;
+          return completer.future;
+        },
+      );
+      addTearDown(controller.dispose);
+
+      final UploadFileInput first = createFile(fileName: 'first.pdf');
+      final UploadFileInput second = createFile(fileName: 'second.pdf');
+
+      final Future<UploadResult?> firstFuture = controller.upload(first);
+      final UploadResult? secondResult = await controller.upload(second);
+
+      expect(secondResult, isNull);
+      expect(executorCalls, 1);
+      expect(controller.lastInput, same(first));
+
+      completer.complete(createResult(first));
+      final UploadResult? firstResult = await firstFuture;
+      expect(firstResult, isNotNull);
+      expect(firstResult!.fileName, 'first.pdf');
+    });
+
     test('clamps, sanitizes NaN, and deduplicates small progress updates',
         () async {
       final List<double> recordedProgress = <double>[];
@@ -262,7 +331,8 @@ void main() {
 
     test('maps HTTP 503 to storageUnavailable503 and allows retry', () async {
       int attempts = 0;
-      final UploadFileInput input = createFile(fileName: 'archive.zip', sizeBytes: 24);
+      final UploadFileInput input =
+          createFile(fileName: 'archive.zip', sizeBytes: 24);
 
       final UploadController controller = UploadController(
         clock: () => fixedNow,
@@ -309,7 +379,7 @@ void main() {
       expect(controller.state.canRetry, isFalse);
     });
 
-    test('maps HTTP 401 to unauthorized and disables retry', () async {
+    test('maps HTTP 401 and 403 to unauthorized and disables retry', () async {
       int attempts = 0;
       final UploadController controller = UploadController(
         clock: () => fixedNow,
@@ -342,6 +412,28 @@ void main() {
       expect(attempts, 1);
     });
 
+    test('maps TimeoutException to retryable network error', () async {
+      final UploadController controller = UploadController(
+        clock: () => fixedNow,
+        uploadExecutor: ({
+          required UploadFileInput file,
+          required UploadProgressCallback onProgress,
+          required bool Function() isCancelled,
+        }) async {
+          throw TimeoutException('Request timed out');
+        },
+      );
+      addTearDown(controller.dispose);
+
+      final UploadResult? result = await controller.upload(createFile());
+
+      expect(result, isNull);
+      expect(controller.state.status, FileOperationStatus.failed);
+      expect(controller.state.error?.kind, FileOperationErrorKind.network);
+      expect(controller.state.error?.isRetryable, isTrue);
+      expect(controller.state.canRetry, isTrue);
+    });
+
     test('cancels active upload, ignores late callbacks, and supports retry',
         () async {
       int attempts = 0;
@@ -368,7 +460,8 @@ void main() {
       );
       addTearDown(controller.dispose);
 
-      final UploadFileInput input = createFile(fileName: 'video.mp4', sizeBytes: 64);
+      final UploadFileInput input =
+          createFile(fileName: 'video.mp4', sizeBytes: 64);
       final Future<UploadResult?> uploadFuture = controller.upload(input);
 
       expect(controller.state.status, FileOperationStatus.uploading);
@@ -414,6 +507,43 @@ void main() {
       expect(controller.state.status, FileOperationStatus.cancelled);
       expect(controller.state.error?.kind, FileOperationErrorKind.cancelled);
       expect(controller.state.canRetry, isTrue);
+    });
+
+    test('reset cancels active upload, clears lastInput, and restores initial state',
+        () async {
+      final Completer<UploadResult> completer = Completer<UploadResult>();
+      late bool Function() capturedIsCancelled;
+
+      final UploadController controller = UploadController(
+        clock: () => fixedNow,
+        uploadExecutor: ({
+          required UploadFileInput file,
+          required UploadProgressCallback onProgress,
+          required bool Function() isCancelled,
+        }) {
+          capturedIsCancelled = isCancelled;
+          return completer.future;
+        },
+      );
+      addTearDown(controller.dispose);
+
+      final UploadFileInput input = createFile();
+      final Future<UploadResult?> uploadFuture = controller.upload(input);
+
+      expect(controller.state.isBusy, isTrue);
+      expect(controller.lastInput, same(input));
+
+      controller.reset();
+
+      expect(capturedIsCancelled(), isTrue);
+      expect(controller.lastInput, isNull);
+      expect(controller.state.status, FileOperationStatus.idle);
+      expect(controller.state.isIdle, isTrue);
+      expect(controller.state.canRetry, isFalse);
+
+      completer.complete(createResult(input));
+      expect(await uploadFuture, isNull);
+      expect(controller.state.isIdle, isTrue);
     });
 
     test('dispose cancels active operation and ignores late callbacks without error',
