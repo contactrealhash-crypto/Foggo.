@@ -112,7 +112,7 @@ class FileService {
   Future<List<FileRecord>> listFiles({String? folderId}) async {
     final trimmedFolderId = folderId?.trim();
     final path = (trimmedFolderId != null && trimmedFolderId.isNotEmpty)
-        ? '/api/files?folder_id=${Uri.encodeQueryComponent(trimmedFolderId)}'
+        ? '/api/files?folder=${Uri.encodeQueryComponent(trimmedFolderId)}'
         : '/api/files';
 
     final response = await _apiClient.getJson(path);
